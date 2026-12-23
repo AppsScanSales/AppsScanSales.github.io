@@ -48,6 +48,7 @@ body{background:transparent}html{background:#141416}
 #pilih{position:relative}#saran{position:absolute;left:0;right:0;top:100%;z-index:20;max-height:45vh;overflow-y:auto;background:#24262d;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px #000a}
 #app #saran button{margin:0;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
 #saran p{margin:10px 12px}#outlet.terpilih{border-color:var(--ok);color:var(--ok);font-weight:600}
+.luar b,.luar small{color:#f59e0b}
 </style>
 </head>
 <body>
@@ -113,7 +114,7 @@ function gambar() {
     const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('small');
     li.className = it.status;
     b.textContent = it.nomor || it.code;
-    s.textContent = {siap:`Siap disimpan, ${it.jenis}`, tersimpan:'Tersimpan', sudah:`Sudah discan ${it.oleh}, ${it.waktu}`, tidak_ada:'Tidak ada di database'}[it.status];
+    s.textContent = {siap:`Siap disimpan, ${it.jenis}`, tersimpan:'Tersimpan', sudah:`Sudah discan ${it.oleh}, ${it.waktu}`, luar:'DI LUAR DATABASE, tetap bisa disimpan', tidak_ada:'Nomor tidak dikenali'}[it.status];
     const d = document.createElement('div'); d.append(b, s); li.append(d);
     if (it.status !== 'tersimpan') {
       const x = document.createElement('button'); x.textContent = 'Hapus';
@@ -122,7 +123,7 @@ function gambar() {
     }
     return li;
   }));
-  const n = [...items.values()].filter(i => i.status === 'siap').length;
+  const n = [...items.values()].filter(i => i.status === 'siap' || i.status === 'luar').length;
   $('jumlah').textContent = n;
   $('kosongkan').hidden = !items.size;
   if (akun) tulis_hp('daftar_' + akun.id, [...items.values()]);
@@ -199,14 +200,15 @@ async function cek(codes, ketik) {
   try {
     const hasil = stok ? baru.map(code => {
       const it = stok.get(code) || stok.get(code.replace(/^(62|0)/, ''));
-      return it ? {...it, code} : {code, status: 'tidak_ada'};
+      return it ? {...it, code} : {code, status: 'luar', jenis: 'Luar Database', nomor: code.replace(/^0+/, ''), seri: code};
     }) : (await api('check', baru)).items, asing = [];
     hasil.forEach(it => {
       // salah baca kamera tidak dimasukkan ke daftar
-      if (it.status === 'tidak_ada' && !ketik) return asing.push(it.code);
+      // di luar database hanya diterima dari QR atau ketik manual, bukan tebakan baca angka
+      if ((it.status === 'tidak_ada' || it.status === 'luar') && !ketik) return asing.push(it.code);
       if (items.get(kunci(it))?.status !== 'tersimpan') items.set(kunci(it), it);
     });
-    if (hasil.some(it => it.status === 'siap')) tandaBunyi();
+    if (hasil.some(it => it.status === 'siap' || it.status === 'luar')) tandaBunyi();
     pesan(asing.length ? 'Tidak ada di database: ' + asing.join(', ') : ''); gambar();
   } catch (e) { baru.forEach(c => dibaca.delete(c)); pesan('Gagal cek: ' + e.message); }
 }
@@ -289,7 +291,7 @@ async function putar() {
       const vw = a.clientWidth / k, vh = a.clientHeight / k;
       let qr = [];
       try { qr = await bacaQR(v, (v.videoWidth - vw) / 2, (v.videoHeight - vh) / 2, vw, vh, 1280); } catch {}
-      if (qr.length) { qrTerakhir = Date.now(); await cek(banyak ? qr : qr.slice(0, 1)); }
+      if (qr.length) { qrTerakhir = Date.now(); await cek(banyak ? qr : qr.slice(0, 1), true); }
       if (qr.length || Date.now() - qrTerakhir < 2500) { sibuk = false; return setTimeout(putar, 60); }
       const sw = a.clientWidth / k * .9, sh = a.clientHeight / k * (banyak ? .86 : .34);
       const nomor = await baca(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh, banyak ? 1000 : 700, '6');
@@ -382,9 +384,10 @@ $('foto').onchange = async e => {
   try {
     const img = await createImageBitmap(f), k = Math.min(1, 2400 / Math.max(img.width, img.height));
     let teks = await bacaQR(img, 0, 0, img.width, img.height, 3000).catch(() => []);
+    const dariKode = teks.length > 0;
     if (!teks.length) teks = await baca(img, 0, 0, img.width, img.height, Math.round(img.width * k), '11');
     pesan(teks.length ? '' : 'Tidak ada nomor terbaca. Foto lebih dekat dan terang.');
-    teks.forEach(t => dibaca.delete(t)); await cek(teks);
+    teks.forEach(t => dibaca.delete(t)); await cek(teks, dariKode);
   } catch (err) { pesan('Foto gagal dibaca: ' + err.message); }
   e.target.value = '';
 };
@@ -403,7 +406,7 @@ $('simpan').onclick = async () => {
   if (Date.now() > akun.sampai) return keluar();
   if (!outlet) return pesan('Pilih outlet dulu.');
   const tujuan = outlet;
-  const siap = [...items.values()].filter(i => i.status === 'siap');
+  const siap = [...items.values()].filter(i => i.status === 'siap' || i.status === 'luar');
   $('simpan').disabled = true; pesan('Menyimpan...');
   try {
     // server menerima maksimal 100 nomor sekali kirim
