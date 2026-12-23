@@ -57,6 +57,12 @@ body{background:transparent}html{background:#141416}
   <input id="uid" placeholder="ID Sales" autocapitalize="characters">
   <input id="pin" type="password" inputmode="numeric" placeholder="PIN">
   <button id="login">Masuk</button>
+  <button id="bukaPin">Ubah PIN</button>
+  <div id="formPin" hidden>
+    <input id="pinBaru" type="password" inputmode="numeric" placeholder="PIN baru (4-8 angka)" maxlength="8">
+    <input id="pinUlang" type="password" inputmode="numeric" placeholder="Ulangi PIN baru" maxlength="8">
+    <button id="simpanPin">Simpan PIN baru</button>
+  </div>
 </section>
 <section id="app" hidden>
   <div class="hero"><div><h1 id="halo"></h1><button id="keluar">Keluar</button></div><div id="jumlah">0</div></div>
@@ -322,6 +328,23 @@ $('login').onclick = async () => {
   $('login').disabled = false;
 };
 $('keluar').onclick = keluar;
+$('bukaPin').onclick = () => {
+  const buka = $('formPin').hidden;
+  $('formPin').hidden = !buka; $('login').hidden = buka;
+  $('bukaPin').textContent = buka ? 'Batal' : 'Ubah PIN';
+  $('pin').placeholder = buka ? 'PIN lama' : 'PIN';
+  $('pinBaru').value = $('pinUlang').value = ''; pesan('');
+};
+$('simpanPin').onclick = async () => {
+  const id = $('uid').value.trim().toUpperCase(), pin = $('pin').value.trim(), baru = $('pinBaru').value.trim();
+  if (!id || !pin) return pesan('Isi ID Sales dan PIN lama.');
+  if (!/^\d{4,8}$/.test(baru)) return pesan('PIN baru harus 4-8 angka.');
+  if (baru !== $('pinUlang').value.trim()) return pesan('Ulangan PIN baru tidak sama.');
+  akun = {id, pin}; $('simpanPin').disabled = true; pesan('Menyimpan PIN...');
+  try { await api('ubahpin', undefined, {pinBaru: baru}); tulis_hp('sesi', null); $('bukaPin').onclick(); $('pin').value = ''; pesan('PIN berhasil diubah. Silakan masuk dengan PIN baru.'); }
+  catch (e) { pesan(e.message); }
+  akun = null; $('simpanPin').disabled = false;
+};
 $('kosongkan').onclick = () => { if (confirm('Kosongkan daftar yang belum disimpan?')) { items.clear(); dibaca.clear(); gambar(); } };
 $('cari').oninput = gambarRiwayat;
 document.querySelectorAll('[data-tab]').forEach(t => t.onclick = () => {
