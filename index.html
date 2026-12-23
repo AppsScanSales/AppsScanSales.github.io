@@ -5,50 +5,98 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scan Penjualan</title>
 <style>
-:root{color-scheme:light dark;--bg:#eef1f4;--card:#fff;--ink:#14213d;--mut:#5b6478;--act:#1d4ed8;--ok:#137a4b;--no:#b42318}
-@media(prefers-color-scheme:dark){:root{--bg:#101827;--card:#1b2538;--ink:#eef2f8;--mut:#a7b0c2;--act:#3b6ff0;--ok:#4ccf8f;--no:#ff8a7f}}
+:root{color-scheme:light dark;--bg:#f3f4f8;--card:#fff;--ink:#141a2e;--mut:#667089;--act:#d71920;--act2:#8f0f2b;--ok:#0f8a54;--no:#c0271d;--line:#e3e6ee}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1220;--card:#1a2033;--ink:#eef1f8;--mut:#9ea7be;--ok:#48d597;--no:#ff877d;--line:#2a3249}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-main{max-width:480px;margin:auto;padding:16px 16px 100px}h1{font-size:1.35rem;margin:4px 0 14px}
-input,button,.btn{font:inherit;width:100%;padding:13px;border-radius:10px;border:1px solid var(--mut);margin-bottom:10px;background:var(--card);color:var(--ink)}
-button,.btn{display:block;text-align:center;background:var(--act);color:#fff;border:0;font-weight:600}button:disabled{opacity:.45}
-video{width:100%;border-radius:14px;background:#000;aspect-ratio:3/4;object-fit:cover}
-ul{list-style:none;padding:0}li{background:var(--card);padding:10px 12px;border-bottom:1px dashed var(--mut)}
-li b{font-size:1.2rem;font-variant-numeric:tabular-nums}li small{display:block;color:var(--mut)}
-.siap b,.tersimpan b{color:var(--ok)}.sudah b,.tidak_ada b{color:var(--no)}
-#simpan{position:fixed;bottom:12px;left:16px;right:16px;width:auto;max-width:448px;margin:auto;padding:16px}
+main{max-width:480px;margin:auto;padding:14px}
+#app{height:calc(100dvh - 28px);display:flex;flex-direction:column}#app>*{flex:none}
+#app .isi{flex:1;min-height:0;overflow-y:auto}
+#app .hero{padding:8px 14px;margin-bottom:8px}#app .hero h1{font-size:1rem}#app #jumlah{font-size:1.8rem}
+#app .hero button{width:auto;margin:0;padding:4px 10px;background:#fff3;color:#fff;border:0;font-size:.8rem}
+#app button,#app .btn,#app input{padding:9px;margin-bottom:6px}
+.tab button[aria-pressed=true]{border-color:var(--act);color:var(--act);box-shadow:inset 0 -3px var(--act)}
+.hero{background:linear-gradient(135deg,var(--act),var(--act2));color:#fff;border-radius:20px;padding:18px 20px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:1.25rem;margin:0}.hero small{opacity:.85;display:block}
+#jumlah{font-size:2.6rem;font-weight:800;line-height:1;text-align:center}
+input,button,.btn{font:inherit;width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);margin-bottom:10px;background:var(--card);color:var(--ink)}
+button,.btn{display:block;text-align:center;font-weight:600}
+#login,#kamera,#simpan{background:var(--act);color:#fff;border:0}button:disabled{opacity:.45}
+#area{position:relative;height:200px;margin-bottom:8px;border-radius:16px;overflow:hidden;background:#000}
+video{width:100%;height:100%;object-fit:cover;display:block}
+#kotak{position:absolute;left:5%;right:5%;top:33%;height:34%;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 999px #0009;overflow:hidden}
+#kotak::after{content:"";position:absolute;left:0;right:0;height:2px;background:#ff3b45;box-shadow:0 0 10px #ff3b45;animation:sapu 1.2s ease-in-out infinite alternate}
+@keyframes sapu{from{top:5%}to{top:92%}}
+#area.kena #kotak{border-color:#2ee58b;background:#2ee58b55}
+.baris{display:flex;gap:10px}.baris>*{flex:1}
+ul{list-style:none;padding:0;margin:6px 0}
+li{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:8px;padding:4px 10px;margin-bottom:4px}
+li.sudah,li.tidak_ada{border-left-color:var(--no)}li div{flex:1}
+li b{font-size:.95rem;font-variant-numeric:tabular-nums}li small{display:block;color:var(--mut);font-size:.72rem;line-height:1.2}
+#app li button{width:auto;margin:0;padding:2px 8px;font-size:.75rem;color:var(--no)}
+#app #simpan{padding:13px;margin:6px 0 0}
+#pesan{text-align:center;color:var(--mut);min-height:1.3em;margin:0;font-size:.85rem}
 [hidden]{display:none!important}
+:root{color-scheme:dark;--bg:#141416;--card:#202126eb;--ink:#f4f5f8;--mut:#b4b9c8;--ok:#48d597;--no:#ff877d;--line:#ffffff24}
+body{min-height:100dvh;background:#141416}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27360%27%20height%3D%27360%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-opacity%3D%27.17%27%20stroke-width%3D%271.3%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M-12-8H12V8H-12ZM-12-8L0%202L12-8%27%20transform%3D%27translate%2831%2025%29%20rotate%2815%29%27/%3E%3Ccircle%20cx%3D%274%27%20cy%3D%277%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-11-6H7V6C7%2013-11%2013-11%206ZM7-3C14-3%2014%206%207%205M-6-14V-10M1-14V-10%27%20transform%3D%27translate%2838%2084%29%20rotate%2811%29%27/%3E%3Ccircle%20cx%3D%274%27%20cy%3D%2774%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-11a11%2011%200%201%200%20.1%200M0-4a4%204%200%201%200%20.1%200M0-15V-11M0%2011V15M-15%200H-11M11%200H15%27%20transform%3D%27translate%2827%20142%29%20rotate%28-24%29%27/%3E%3Ccircle%20cx%3D%2710%27%20cy%3D%27132%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-14C9-14%2012-6%208%201L3%208H-3L-8%201C-12-6-9-14%200-14ZM-3%2011H3V15H-3Z%27%20transform%3D%27translate%2823%20208%29%20rotate%28-24%29%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%27192%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-12%2012L-8%203L7-12L12-7L-3%208ZM4-9L9-4%27%20transform%3D%27translate%2822%20279%29%20rotate%28-20%29%27/%3E%3Ccircle%20cx%3D%277%27%20cy%3D%27246%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-8-13H8V13H-8ZM-3%209H3%27%20transform%3D%27translate%2839%20339%29%20rotate%2815%29%27/%3E%3Ccircle%20cx%3D%274%27%20cy%3D%27309%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-12L3-4L12-3L5%202L7%2011L0%206L-7%2011L-5%202L-12-3L-3-4Z%27%20transform%3D%27translate%2882%2038%29%20rotate%28-18%29%27/%3E%3Ccircle%20cx%3D%2768%27%20cy%3D%2712%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-14C9-14%2012-6%208%201L3%208H-3L-8%201C-12-6-9-14%200-14ZM-3%2011H3V15H-3Z%27%20transform%3D%27translate%2885%2098%29%20rotate%28-20%29%27/%3E%3Ccircle%20cx%3D%2768%27%20cy%3D%2774%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-13-2L13-12L5%2012L0%203ZM0%203L13-12%27%20transform%3D%27translate%2886%20144%29%20rotate%28-11%29%27/%3E%3Ccircle%20cx%3D%2769%27%20cy%3D%27127%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-11-6H7V6C7%2013-11%2013-11%206ZM7-3C14-3%2014%206%207%205M-6-14V-10M1-14V-10%27%20transform%3D%27translate%2898%20203%29%20rotate%28-28%29%27/%3E%3Ccircle%20cx%3D%2767%27%20cy%3D%27193%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-8-13H8V13H-8ZM-3%209H3%27%20transform%3D%27translate%2898%20274%29%20rotate%285%29%27/%3E%3Ccircle%20cx%3D%2771%27%20cy%3D%27253%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-12L3-4L12-3L5%202L7%2011L0%206L-7%2011L-5%202L-12-3L-3-4Z%27%20transform%3D%27translate%2892%20330%29%20rotate%28-4%29%27/%3E%3Ccircle%20cx%3D%2766%27%20cy%3D%27309%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0%2010C-18-2-8-16%200-6C8-16%2018-2%200%2010Z%27%20transform%3D%27translate%28143%2039%29%20rotate%283%29%27/%3E%3Ccircle%20cx%3D%27132%27%20cy%3D%2713%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-8-13H8V13H-8ZM-3%209H3%27%20transform%3D%27translate%28151%2095%29%20rotate%281%29%27/%3E%3Ccircle%20cx%3D%27125%27%20cy%3D%2767%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-11a11%2011%200%201%200%20.1%200M0-4a4%204%200%201%200%20.1%200M0-15V-11M0%2011V15M-15%200H-11M11%200H15%27%20transform%3D%27translate%28157%20154%29%20rotate%28-14%29%27/%3E%3Ccircle%20cx%3D%27129%27%20cy%3D%27128%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-12L3-4L12-3L5%202L7%2011L0%206L-7%2011L-5%202L-12-3L-3-4Z%27%20transform%3D%27translate%28156%20214%29%20rotate%28-30%29%27/%3E%3Ccircle%20cx%3D%27125%27%20cy%3D%27194%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-14C7-7%207%204%204%209H-4C-7%204-7-7%200-14ZM-4%204L-9%2012L-4%209M4%204L9%2012L4%209M0-5a3%203%200%201%200%20.1%200%27%20transform%3D%27translate%28159%20271%29%20rotate%288%29%27/%3E%3Ccircle%20cx%3D%27129%27%20cy%3D%27253%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-14C9-14%2012-6%208%201L3%208H-3L-8%201C-12-6-9-14%200-14ZM-3%2011H3V15H-3Z%27%20transform%3D%27translate%28159%20335%29%20rotate%28-27%29%27/%3E%3Ccircle%20cx%3D%27125%27%20cy%3D%27310%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-13-2L13-12L5%2012L0%203ZM0%203L13-12%27%20transform%3D%27translate%28216%2023%29%20rotate%28-28%29%27/%3E%3Ccircle%20cx%3D%27188%27%20cy%3D%2713%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-13-2L13-12L5%2012L0%203ZM0%203L13-12%27%20transform%3D%27translate%28210%2093%29%20rotate%289%29%27/%3E%3Ccircle%20cx%3D%27184%27%20cy%3D%2773%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-13-2L13-12L5%2012L0%203ZM0%203L13-12%27%20transform%3D%27translate%28212%20146%29%20rotate%28-21%29%27/%3E%3Ccircle%20cx%3D%27191%27%20cy%3D%27126%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-13-2L13-12L5%2012L0%203ZM0%203L13-12%27%20transform%3D%27translate%28207%20210%29%20rotate%28-19%29%27/%3E%3Ccircle%20cx%3D%27187%27%20cy%3D%27192%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-13-2L13-12L5%2012L0%203ZM0%203L13-12%27%20transform%3D%27translate%28213%20276%29%20rotate%28-25%29%27/%3E%3Ccircle%20cx%3D%27186%27%20cy%3D%27253%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-13-2L13-12L5%2012L0%203ZM0%203L13-12%27%20transform%3D%27translate%28213%20338%29%20rotate%280%29%27/%3E%3Ccircle%20cx%3D%27186%27%20cy%3D%27312%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-14C7-7%207%204%204%209H-4C-7%204-7-7%200-14ZM-4%204L-9%2012L-4%209M4%204L9%2012L4%209M0-5a3%203%200%201%200%20.1%200%27%20transform%3D%27translate%28278%2029%29%20rotate%2818%29%27/%3E%3Ccircle%20cx%3D%27249%27%20cy%3D%2712%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-12L3-4L12-3L5%202L7%2011L0%206L-7%2011L-5%202L-12-3L-3-4Z%27%20transform%3D%27translate%28268%2085%29%20rotate%28-25%29%27/%3E%3Ccircle%20cx%3D%27246%27%20cy%3D%2768%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-11a11%2011%200%201%200%20.1%200M0-4a4%204%200%201%200%20.1%200M0-15V-11M0%2011V15M-15%200H-11M11%200H15%27%20transform%3D%27translate%28268%20148%29%20rotate%28-34%29%27/%3E%3Ccircle%20cx%3D%27251%27%20cy%3D%27128%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-8-13H8V13H-8ZM-3%209H3%27%20transform%3D%27translate%28269%20210%29%20rotate%28-35%29%27/%3E%3Ccircle%20cx%3D%27246%27%20cy%3D%27192%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0%2010C-18-2-8-16%200-6C8-16%2018-2%200%2010Z%27%20transform%3D%27translate%28278%20272%29%20rotate%285%29%27/%3E%3Ccircle%20cx%3D%27246%27%20cy%3D%27254%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-11-6H7V6C7%2013-11%2013-11%206ZM7-3C14-3%2014%206%207%205M-6-14V-10M1-14V-10%27%20transform%3D%27translate%28262%20335%29%20rotate%2815%29%27/%3E%3Ccircle%20cx%3D%27250%27%20cy%3D%27312%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-8-13H8V13H-8ZM-3%209H3%27%20transform%3D%27translate%28333%2024%29%20rotate%2826%29%27/%3E%3Ccircle%20cx%3D%27310%27%20cy%3D%276%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-11-6H7V6C7%2013-11%2013-11%206ZM7-3C14-3%2014%206%207%205M-6-14V-10M1-14V-10%27%20transform%3D%27translate%28327%2083%29%20rotate%28-9%29%27/%3E%3Ccircle%20cx%3D%27311%27%20cy%3D%2768%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-13-2L13-12L5%2012L0%203ZM0%203L13-12%27%20transform%3D%27translate%28324%20151%29%20rotate%28-29%29%27/%3E%3Ccircle%20cx%3D%27305%27%20cy%3D%27126%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-14C9-14%2012-6%208%201L3%208H-3L-8%201C-12-6-9-14%200-14ZM-3%2011H3V15H-3Z%27%20transform%3D%27translate%28339%20205%29%20rotate%2833%29%27/%3E%3Ccircle%20cx%3D%27305%27%20cy%3D%27191%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-12L3-4L12-3L5%202L7%2011L0%206L-7%2011L-5%202L-12-3L-3-4Z%27%20transform%3D%27translate%28321%20263%29%20rotate%28-9%29%27/%3E%3Ccircle%20cx%3D%27310%27%20cy%3D%27248%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-8-13H8V13H-8ZM-3%209H3%27%20transform%3D%27translate%28329%20332%29%20rotate%2811%29%27/%3E%3Ccircle%20cx%3D%27311%27%20cy%3D%27307%27%20r%3D%272%27/%3E%3C/svg%3E")}
+body{background:transparent}html{background:#141416}
+.hero,#app .hero{background:linear-gradient(120deg,#e1232a 0%,#a3123a 55%,#1763b8 100%);box-shadow:0 8px 22px #0007;gap:10px}
+.hero>div:nth-of-type(1){flex:1}
+#masuk .hero{flex-direction:column;text-align:center;padding:24px}
+#login,#kamera,#simpan{background:linear-gradient(90deg,#e1232a,#b3163a)}
+#area.banyak{height:300px}#area.banyak #kotak{top:7%;height:86%}
+#pilih{position:relative}#saran{position:absolute;left:0;right:0;top:100%;z-index:20;max-height:45vh;overflow-y:auto;background:#24262d;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px #000a}
+#app #saran button{margin:0;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
+#saran p{margin:10px 12px}#outlet.terpilih{border-color:var(--ok);color:var(--ok);font-weight:600}
 </style>
 </head>
 <body>
 <main>
 <section id="masuk">
-  <h1>Scan Penjualan</h1>
+  <div class="hero"><div><h1>Scan Penjualan</h1><small>Masuk dengan ID dan PIN</small></div></div>
   <input id="uid" placeholder="ID Sales" autocapitalize="characters">
   <input id="pin" type="password" inputmode="numeric" placeholder="PIN">
   <button id="login">Masuk</button>
 </section>
 <section id="app" hidden>
-  <h1 id="halo"></h1>
-  <video id="video" playsinline muted hidden></video>
-  <button id="kamera">Mulai scan</button>
-  <label class="btn">Foto beberapa produk sekaligus<input id="foto" type="file" accept="image/*" capture="environment" hidden></label>
-  <input id="manual" inputmode="numeric" placeholder="Ketik nomor lalu tekan Enter">
-  <ul id="daftar"></ul>
+  <div class="hero"><div><h1 id="halo"></h1><button id="keluar">Keluar</button></div><div id="jumlah">0</div></div>
+  <div id="pilih"><input id="outlet" placeholder="Pilih outlet: ketik ID atau nama" autocomplete="off"><div id="saran" hidden></div></div>
+  <div id="area" hidden><video id="video" playsinline muted></video><div id="kotak"></div></div>
+  <div class="baris">
+    <button id="kamera">Mulai scan</button>
+    <button id="mode">1 nomor</button>
+    <button id="senter" hidden>Senter</button>
+    <label class="btn">Foto<input id="foto" type="file" accept="image/*" capture="environment" hidden></label>
+  </div>
+  <div class="baris tab"><button data-tab="scan" aria-pressed="true">Daftar scan</button><button data-tab="riwayat">Riwayat</button><button data-tab="ketik">Manual</button></div>
+  <p id="pesan" role="status"></p>
+  <div class="isi" id="t-scan"><ul id="daftar"></ul><button id="kosongkan" hidden>Kosongkan daftar</button></div>
+  <div class="isi" id="t-riwayat" hidden><input id="cari" inputmode="numeric" placeholder="Cari nomor"><ul id="riwayat"></ul></div>
+  <div class="isi" id="t-ketik" hidden>
+    <input id="manual" inputmode="numeric" placeholder="Satu nomor, lalu tekan Enter">
+    <p>Nomor berurutan:</p>
+    <input id="dari" inputmode="numeric" placeholder="Dari, mis. 082113788601">
+    <input id="sampai" inputmode="numeric" placeholder="Sampai, mis. 082113788650 atau 650">
+    <button id="rentang">Tambahkan rentang</button>
+  </div>
   <button id="simpan" disabled>Simpan</button>
 </section>
-<p id="pesan" role="status"></p>
+<p id="info" role="status"></p>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/zxing-wasm@2.2.0/dist/iife/reader/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
 // GANTI dengan URL Web App dari Apps Script (diakhiri /exec)
 const API = 'https://script.google.com/macros/s/AKfycbxMrVxmRArwTgwc-CMlAGsvGzRWaF1V9V1pO4S5dP-ize1vbrjkIoUVZjuyKhwm-w8B4A/exec';
 const $ = id => document.getElementById(id);
 const dibaca = new Set(), items = new Map();
-let akun, stream, sibuk = false;
-const pesan = t => $('pesan').textContent = t;
+let akun, stream, sibuk = false, pekerja, bunyi, daftarOutlet = [], outlet = null, sebelumnya = [], stok, yakin = 0;
+const pesan = t => $($('app').hidden ? 'info' : 'pesan').textContent = t;
+const baca_hp = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const tulis_hp = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const nomorHp = t => t.replace(/\D/g, '').replace(/^(62|0)/, '');
 
-async function api(action, codes) {
-  const res = await fetch(API, {method:'POST', body:JSON.stringify({action, codes, ...akun})});
+async function api(action, codes, lain) {
+  const res = await fetch(API, {method:'POST', body:JSON.stringify({action, codes, ...akun, ...lain})});
   const out = await res.json();
   if (!out.ok) throw new Error(out.error);
   return out;
@@ -58,75 +106,247 @@ function gambar() {
     const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('small');
     li.className = it.status;
     b.textContent = it.nomor || it.code;
-    s.textContent = {siap:`${it.jenis}: ${it.item}`, tersimpan:'Tersimpan', sudah:`Sudah discan ${it.oleh}, ${it.waktu}`, tidak_ada:'Tidak ada di database'}[it.status];
-    li.append(b, s); return li;
+    s.textContent = {siap:`Siap disimpan, ${it.jenis}`, tersimpan:'Tersimpan', sudah:`Sudah discan ${it.oleh}, ${it.waktu}`, tidak_ada:'Tidak ada di database'}[it.status];
+    const d = document.createElement('div'); d.append(b, s); li.append(d);
+    if (it.status !== 'tersimpan') {
+      const x = document.createElement('button'); x.textContent = 'Hapus';
+      x.onclick = () => { items.delete(kunci(it)); dibaca.delete(it.code); gambar(); };
+      li.append(x);
+    }
+    return li;
   }));
   const n = [...items.values()].filter(i => i.status === 'siap').length;
-  $('simpan').disabled = !n; $('simpan').textContent = n ? `Simpan ${n} produk` : 'Simpan';
+  $('jumlah').textContent = n;
+  $('kosongkan').hidden = !items.size;
+  if (akun) tulis_hp('daftar_' + akun.id, [...items.values()]);
+  gambarRiwayat();
+  $('simpan').disabled = !n || !outlet; $('simpan').textContent = !n ? 'Simpan' : outlet ? `Simpan ${n} produk ke ${outlet[1]}` : 'Pilih outlet dulu';
 }
 const kunci = it => it.nomor ? it.jenis + it.nomor : it.code;
-async function cek(codes) {
+// Riwayat diambil dari data penjualan di Sheet
+function gambarRiwayat() {
+  const q = nomorHp($('cari').value), semua = new Set();
+  stok?.forEach(it => { if (it.oleh && it.oleh === akun?.nama) semua.add(it); });
+  const cocok = [...semua].filter(it => it.nomor.includes(q));
+  const judul = document.createElement('p'); judul.textContent = `${semua.size} nomor sudah tersimpan`;
+  $('riwayat').replaceChildren(judul, ...cocok.map(it => {
+    const li = document.createElement('li'), d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small');
+    b.textContent = it.seri || it.nomor; s.textContent = [it.tujuan, it.jenis, it.waktu].filter(Boolean).join(', '); d.append(b, s); li.append(d); return li;
+  }));
+}
+// "650" sebagai akhir berarti mengganti 3 digit terakhir nomor awal
+function deret(dari, sampai) {
+  const a = nomorHp(dari); let b = sampai.replace(/\D/g, '');
+  b = b.length < 7 ? a.slice(0, a.length - b.length) + b : nomorHp(b);
+  const n = Number(b) - Number(a) + 1;
+  if (a.length < 9 || a.length !== b.length || !(n >= 1)) throw new Error('Periksa nomor awal dan akhir.');
+  if (n > 500) throw new Error('Maksimal 500 nomor sekali tambah.');
+  return Array.from({length: n}, (_, i) => String(Number(a) + i));
+}
+// Daftar nomor disimpan di HP supaya pencocokan langsung
+async function muat() {
+  try {
+    const peta = new Map();
+    const jawab = await api('daftar');
+    daftarOutlet = jawab.outlet || [];
+    (jawab.daftar).forEach(([nomor, seri, jenis, paket, oleh, waktu, tujuan]) => {
+      const it = {nomor, seri, jenis, paket, oleh, waktu, tujuan, status: oleh ? 'sudah' : 'siap'};
+      peta.set(nomor, it); if (seri) peta.set(seri, it);
+    });
+    stok = peta;
+    const simpanan = outlet || baca_hp('outlet_' + akun.id);
+    pilihOutlet(daftarOutlet.find(o => o[0] === simpanan?.[0]) || null);
+  } catch (e) {
+    if (e.message.includes('PIN')) return keluar();
+    stok = null; pesan('Mode lambat: internet putus atau server bermasalah.');
+  }
+  gambar();
+}
+function pilihOutlet(o) {
+  outlet = o; $('outlet').value = o ? `${o[0]} - ${o[1]}` : '';
+  $('outlet').classList.toggle('terpilih', !!o); $('saran').hidden = true;
+  if (akun) tulis_hp('outlet_' + akun.id, o);
+  gambar();
+}
+function saranOutlet() {
+  const q = outlet ? '' : $('outlet').value.trim().toLowerCase();
+  const cocok = daftarOutlet.filter(o => `${o[0]} ${o[1]}`.toLowerCase().includes(q));
+  $('saran').replaceChildren(...cocok.map(o => {
+    const b = document.createElement('button'); b.textContent = `${o[0]} - ${o[1]}`;
+    b.onclick = () => { pilihOutlet(o); $('outlet').blur(); }; return b;
+  }));
+  if (!cocok.length) { const p = document.createElement('p'); p.textContent = 'Outlet tidak ditemukan di daftar Anda.'; $('saran').append(p); }
+  $('saran').hidden = false;
+}
+function tandaBunyi() {
+  $('area').classList.add('kena'); setTimeout(() => $('area').classList.remove('kena'), 350);
+  navigator.vibrate?.(80);
+  if (!bunyi) return;
+  const o = bunyi.createOscillator(); o.frequency.value = 1200; o.connect(bunyi.destination); o.start(); o.stop(bunyi.currentTime + .12);
+}
+async function cek(codes, ketik) {
   const baru = [...new Set(codes.map(c => c.replace(/[\s-]/g, '')))].filter(c => /^\d{10,22}$/.test(c) && !dibaca.has(c));
   if (!baru.length) return;
   baru.forEach(c => dibaca.add(c));
+  if (!stok) pesan('Memeriksa ' + baru.join(', '));
   try {
-    (await api('check', baru)).items.forEach(it => { if (items.get(kunci(it))?.status !== 'tersimpan') items.set(kunci(it), it); });
-    navigator.vibrate?.(80); pesan(''); gambar();
+    const hasil = stok ? baru.map(code => {
+      const it = stok.get(code) || stok.get(code.replace(/^(62|0)/, ''));
+      return it ? {...it, code} : {code, status: 'tidak_ada'};
+    }) : (await api('check', baru)).items, asing = [];
+    hasil.forEach(it => {
+      // salah baca kamera tidak dimasukkan ke daftar
+      if (it.status === 'tidak_ada' && !ketik) return asing.push(it.code);
+      if (items.get(kunci(it))?.status !== 'tersimpan') items.set(kunci(it), it);
+    });
+    if (hasil.some(it => it.status === 'siap')) tandaBunyi();
+    pesan(asing.length ? 'Tidak ada di database: ' + asing.join(', ') : ''); gambar();
   } catch (e) { baru.forEach(c => dibaca.delete(c)); pesan('Gagal cek: ' + e.message); }
 }
-async function baca(source, w, h) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d', {willReadFrequently:true}); g.drawImage(source, 0, 0, w, h);
-  const hasil = await ZXingWASM.readBarcodes(g.getImageData(0, 0, w, h), {tryHarder:true, maxNumberOfSymbols:30});
-  return hasil.map(r => r.text);
+// Ambil nomor HP (08.. / 628..) dari teks hasil OCR, satu baris satu per satu
+function cariNomor(teks) {
+  return teks.split('\n').flatMap(baris => (baris.match(/(?<!\d[ .-]?)(\+?62|0)[ .-]?8(?:[ .-]?\d){7,14}(?![ .-]?\d)/g) || [])
+    .map(n => n.replace(/\D/g, '').replace(/^62/, '0')));
+}
+async function siapkanOcr() {
+  pekerja ||= Tesseract.createWorker('eng').catch(e => { pekerja = null; throw e; });
+  return pekerja;
+}
+async function baca(source, sx, sy, sw, sh, lebar, mode) {
+  const c = document.createElement('canvas'); c.width = lebar; c.height = Math.round(sh * lebar / sw);
+  
+  const g = c.getContext('2d'); g.filter = 'grayscale(1) contrast(1.4)';
+  g.drawImage(source, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  const w = await siapkanOcr();
+  await w.setParameters({tessedit_char_whitelist:'0123456789+-. ', tessedit_pageseg_mode:mode});
+  const {data} = await w.recognize(c);
+  yakin = data.confidence;
+  const sn = (data.text.match(/(?<!\d)\d{10,16}(?!\d)/g) || []).filter(n => stok?.has(n.replace(/^0+/, '')));
+  return [...new Set([...cariNomor(data.text), ...sn])];
 }
 async function putar() {
   if (!stream) return;
-  const v = $('video');
+  const v = $('video'), a = $('area');
   if (!sibuk && v.videoWidth) {
     sibuk = true;
-    try { await cek(await baca(v, v.videoWidth, v.videoHeight)); }
-    catch (e) { pesan('Pemindai bermasalah: ' + e.message); }
+    try {
+      // potong persis bagian video yang ada di dalam kotak
+      const banyak = a.classList.contains('banyak');
+      const k = Math.max(a.clientWidth / v.videoWidth, a.clientHeight / v.videoHeight);
+      const sw = a.clientWidth / k * .9, sh = a.clientHeight / k * (banyak ? .86 : .34);
+      const nomor = await baca(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh, banyak ? 1400 : 700, banyak ? '11' : '7');
+      // langsung diterima jika ada di database dan bacaannya jelas; selain itu harus terbaca dua kali
+      const pasti = nomor.filter(n => sebelumnya.includes(n) || (yakin >= 80 && n.startsWith('0') && stok?.has(n.replace(/^0+/, ''))));
+      sebelumnya = nomor;
+      await cek(pasti);
+    } catch (e) { pesan('Pemindai bermasalah: ' + e.message); }
     sibuk = false;
   }
-  setTimeout(putar, 200);
+  setTimeout(putar, 30);
 }
-function matikan() { stream?.getTracks().forEach(t => t.stop()); stream = null; $('video').hidden = true; $('kamera').textContent = 'Mulai scan'; }
+function matikan() { stream?.getTracks().forEach(t => t.stop()); stream = null; $('area').hidden = true; $('senter').hidden = true; sebelumnya = []; $('kamera').textContent = 'Mulai scan'; }
 
+async function masuk() {
+  $('halo').textContent = 'Halo, ' + akun.nama; $('masuk').hidden = true; $('app').hidden = false; $('info').textContent = '';
+  (baca_hp('daftar_' + akun.id) || []).forEach(it => { items.set(kunci(it), it); dibaca.add(it.code); });
+  gambar(); pesan('Memuat daftar nomor...');
+  siapkanOcr().catch(() => {});
+  await muat();
+  if (!stok) return;
+  // status daftar lama disesuaikan dengan data terbaru
+  items.forEach((it, k) => { const baru = stok.get(it.nomor); if (baru) items.set(k, {...baru, code: it.code}); });
+  gambar(); pesan('');
+}
+function keluar() {
+  matikan(); tulis_hp('sesi', null); akun = stok = outlet = null; daftarOutlet = []; $('outlet').value = ''; $('outlet').classList.remove('terpilih'); items.clear(); dibaca.clear();
+  $('app').hidden = true; $('masuk').hidden = false; $('pin').value = ''; pesan('Silakan masuk.');
+}
 $('login').onclick = async () => {
-  akun = {id:$('uid').value.trim(), pin:$('pin').value.trim()};
+  akun = {id:$('uid').value.trim().toUpperCase(), pin:$('pin').value.trim()};
   $('login').disabled = true; pesan('Memeriksa...');
-  try { const r = await api('login'); $('halo').textContent = 'Halo, ' + r.nama; $('masuk').hidden = true; $('app').hidden = false; pesan(''); }
+  try { akun.nama = (await api('login')).nama; akun.sampai = Date.now() + 24*60*60*1000; tulis_hp('sesi', akun); masuk(); }
   catch (e) { pesan(e.message); }
   $('login').disabled = false;
 };
+$('keluar').onclick = keluar;
+$('kosongkan').onclick = () => { if (confirm('Kosongkan daftar yang belum disimpan?')) { items.clear(); dibaca.clear(); gambar(); } };
+$('cari').oninput = gambarRiwayat;
+document.querySelectorAll('[data-tab]').forEach(t => t.onclick = () => {
+  document.querySelectorAll('[data-tab]').forEach(x => { x.setAttribute('aria-pressed', x === t); $('t-' + x.dataset.tab).hidden = x !== t; });
+  if (t.dataset.tab === 'ketik') matikan();
+});
+$('rentang').onclick = () => {
+  if (!stok) return pesan('Daftar nomor belum dimuat. Cek internet lalu muat ulang.');
+  try {
+    let tambah = 0, sudah = 0, asing = 0;
+    deret($('dari').value, $('sampai').value).forEach(n => {
+      const it = stok.get(n);
+      if (!it) return asing++;
+      if (it.status === 'sudah') return sudah++;
+      items.set(kunci(it), {...it, code: n}); dibaca.add(n); tambah++;
+    });
+    gambar(); pesan(`Ditambahkan ${tambah}, sudah terjual ${sudah}, tidak ada ${asing}.`);
+  } catch (e) { pesan(e.message); }
+};
 $('kamera').onclick = async () => {
   if (stream) return matikan();
+  bunyi ||= new AudioContext();
   try {
+    pesan('Menyiapkan pembaca angka...'); await siapkanOcr(); pesan('Arahkan nomor ke dalam kotak.');
     stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment', width:{ideal:1920}, height:{ideal:1080}}});
-    $('video').srcObject = stream; $('video').hidden = false; await $('video').play();
-    $('kamera').textContent = 'Berhenti scan'; putar();
-  } catch (e) { pesan('Kamera tidak bisa dibuka. Izinkan akses kamera di browser.'); }
+    $('video').srcObject = stream; $('area').hidden = false; await $('video').play();
+    $('kamera').textContent = 'Berhenti scan';
+    $('senter').hidden = !stream.getVideoTracks()[0].getCapabilities?.().torch;
+    putar();
+  } catch (e) { matikan(); pesan('Gagal memulai scan. Izinkan akses kamera dan cek internet.'); }
 };
 $('foto').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   pesan('Membaca foto...');
   try {
     const img = await createImageBitmap(f), k = Math.min(1, 2400 / Math.max(img.width, img.height));
-    const teks = await baca(img, Math.round(img.width * k), Math.round(img.height * k));
-    pesan(teks.length ? '' : 'Tidak ada barcode terbaca. Foto lebih dekat dan terang.');
+    const teks = await baca(img, 0, 0, img.width, img.height, Math.round(img.width * k), '11');
+    pesan(teks.length ? '' : 'Tidak ada nomor terbaca. Foto lebih dekat dan terang.');
     teks.forEach(t => dibaca.delete(t)); await cek(teks);
   } catch (err) { pesan('Foto gagal dibaca: ' + err.message); }
   e.target.value = '';
 };
-$('manual').onkeydown = e => { if (e.key === 'Enter') { const v = e.target.value.trim(); dibaca.delete(v); cek([v]); e.target.value = ''; } };
+let nyala = false;
+$('senter').onclick = () => { nyala = !nyala; stream?.getVideoTracks()[0].applyConstraints({advanced:[{torch:nyala}]}); };
+$('outlet').onfocus = () => { if (outlet) $('outlet').select(); saranOutlet(); };
+$('outlet').oninput = () => { if (outlet) { outlet = null; tulis_hp('outlet_' + akun.id, null); $('outlet').classList.remove('terpilih'); gambar(); } saranOutlet(); };
+document.addEventListener('click', e => { if (!$('pilih').contains(e.target)) $('saran').hidden = true; });
+$('mode').onclick = () => {
+  const banyak = $('area').classList.toggle('banyak');
+  $('mode').textContent = banyak ? 'Banyak' : '1 nomor'; sebelumnya = [];
+  pesan(banyak ? 'Masukkan beberapa nomor ke dalam kotak, tahan sebentar.' : '');
+};
+$('manual').onkeydown = e => { if (e.key === 'Enter') { const v = e.target.value.trim(); dibaca.delete(v); cek([v], true); e.target.value = ''; } };
 $('simpan').onclick = async () => {
+  if (Date.now() > akun.sampai) return keluar();
+  if (!outlet) return pesan('Pilih outlet dulu.');
+  const tujuan = outlet;
   const siap = [...items.values()].filter(i => i.status === 'siap');
   $('simpan').disabled = true; pesan('Menyimpan...');
-  try { (await api('save', siap.map(i => i.code))).items.forEach(it => items.set(kunci(it), it)); pesan('Selesai disimpan.'); }
+  try {
+    // server menerima maksimal 100 nomor sekali kirim
+    for (let i = 0; i < siap.length; i += 100) {
+      (await api('save', siap.slice(i, i + 100).map(x => x.code), {outlet: tujuan[0]})).items.forEach(it => {
+        if (it.status !== 'tersimpan') return items.set(kunci(it), it);
+        items.delete(kunci(it)); dibaca.delete(it.code);
+        const s = stok?.get(it.nomor);
+        if (s) Object.assign(s, {status: 'sudah', oleh: akun.nama, tujuan: tujuan[1], waktu: new Date().toLocaleString('id-ID')});
+      });
+      gambar();
+    }
+    // outlet dikosongkan supaya daftar berikutnya tidak salah outlet
+    pilihOutlet(null); pesan(`Tersimpan untuk ${tujuan[1]}. Lihat di tab Riwayat.`); muat();
+  }
   catch (e) { pesan('Gagal simpan, coba lagi: ' + e.message); }
   gambar();
 };
+const sesi = baca_hp('sesi');
+if (sesi && sesi.sampai > Date.now()) { akun = sesi; masuk(); }
 </script>
 </body>
 </html>
