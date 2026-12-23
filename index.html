@@ -21,7 +21,7 @@ h1{font-size:1.25rem;margin:0}.hero small{opacity:.85;display:block}
 input,button,.btn{font:inherit;width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);margin-bottom:10px;background:var(--card);color:var(--ink)}
 button,.btn{display:block;text-align:center;font-weight:600}
 #login,#kamera,#simpan{background:var(--act);color:#fff;border:0}button:disabled{opacity:.45}
-#area{position:relative;height:200px;margin-bottom:8px;border-radius:16px;overflow:hidden;background:#000}
+#area{position:relative;height:300px;margin-bottom:8px;border-radius:16px;overflow:hidden;background:#000}
 video{width:100%;height:100%;object-fit:cover;display:block}
 #kotak{position:absolute;left:5%;right:5%;top:33%;height:34%;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 999px #0009;overflow:hidden}
 #kotak::after{content:"";position:absolute;left:0;right:0;height:2px;background:#ff3b45;box-shadow:0 0 10px #ff3b45;animation:sapu 1.2s ease-in-out infinite alternate}
@@ -84,6 +84,7 @@ body{background:transparent}html{background:#141416}
 <p id="info" role="status"></p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/zxing-wasm@2.2.0/dist/iife/reader/index.js"></script>
 <script>
 // GANTI dengan URL Web App dari Apps Script (diakhiri /exec)
 const API = 'https://script.google.com/macros/s/AKfycbxMrVxmRArwTgwc-CMlAGsvGzRWaF1V9V1pO4S5dP-ize1vbrjkIoUVZjuyKhwm-w8B4A/exec';
@@ -185,7 +186,7 @@ function tandaBunyi() {
   const o = bunyi.createOscillator(); o.frequency.value = 1200; o.connect(bunyi.destination); o.start(); o.stop(bunyi.currentTime + .12);
 }
 async function cek(codes, ketik) {
-  const baru = [...new Set(codes.map(c => c.replace(/[\s-]/g, '')))].filter(c => /^\d{10,22}$/.test(c) && !dibaca.has(c));
+  const baru = [...new Set(codes.map(c => voucher12(c.replace(/[\s-]/g, ''))))].filter(c => /^\d{10,22}$/.test(c) && !dibaca.has(c));
   if (!baru.length) return;
   baru.forEach(c => dibaca.add(c));
   if (!stok) pesan('Memeriksa ' + baru.join(', '));
@@ -208,6 +209,50 @@ function cariNomor(teks) {
   return teks.split('\n').flatMap(baris => (baris.match(/(?<!\d[ .-]?)(\+?62|0)[ .-]?8(?:[ .-]?\d){7,14}(?![ .-]?\d)/g) || [])
     .map(n => n.replace(/\D/g, '').replace(/^62/, '0')));
 }
+// Voucher: cukup 12 digit pertama yang dicocokkan ke tab VF
+function voucher12(n) {
+  const awal = n.slice(0, 12);
+  return n.length > 12 && !stok?.has(n.replace(/^0+/, '')) && stok?.get(awal)?.jenis === 'Voucher' ? awal : n;
+}
+// Cari nomor yang ada di stok, walau ada angka sampah di depan atau belakangnya
+function cariVoucher(teks) {
+  const hasil = [];
+  for (const baris of teks.split('\n')) {
+    const d = baris.replace(/\D/g, '');
+    for (let i = 0; i + 11 <= d.length; i++) {
+      const sn = d.slice(i, i + 12);
+      if (sn.length === 12 && stok?.get(sn)?.jenis === 'Voucher') { hasil.push(sn); i += 11; continue; }
+      if (d[i] !== '0') continue;
+      for (const p of [16, 13, 12, 11]) {
+        const n = d.slice(i, i + p);
+        if (n.length === p && stok?.get(n.replace(/^0+/, ''))?.jenis === 'Perdana') { hasil.push(n); i += p - 1; break; }
+      }
+    }
+  }
+  return hasil;
+}
+let terbaca = '';
+// QR Telkomsel: voucher ...?sn=400108771556091, perdana .../...085230055667
+function dariQR(teks) {
+  const sn = teks.match(/[?&]sn=(\d{12})/i);
+  if (sn) return sn[1];
+  const ekor = (teks.match(/\d+$/) || [''])[0];
+  for (const p of [16, 13, 12, 11]) {
+    const n = ekor.slice(-p);
+    if (n.length === p && n[0] === '0' && stok?.has(n.replace(/^0+/, ''))) return n;
+  }
+  return /digipos|simcard/i.test(teks) ? ekor.slice(-12) : /^\d{10,16}$/.test(teks) ? teks : null;
+}
+// Baca semua QR dalam gambar, yang paling dekat ke tengah lebih dulu
+async function bacaQR(source, sx, sy, sw, sh, maks) {
+  const k = Math.min(1, maks / Math.max(sw, sh)), c = document.createElement('canvas');
+  c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+  const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(source, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  const hasil = await ZXingWASM.readBarcodes(g.getImageData(0, 0, c.width, c.height), {formats: ['QRCode'], tryHarder: true, maxNumberOfSymbols: 30});
+  const jarak = r => Math.hypot((r.position.topLeft.x + r.position.bottomRight.x - c.width) / 2, (r.position.topLeft.y + r.position.bottomRight.y - c.height) / 2);
+  return hasil.sort((a, b) => jarak(a) - jarak(b)).map(r => dariQR(r.text)).filter(Boolean);
+}
+let qrTerakhir = 0;
 async function siapkanOcr() {
   pekerja ||= Tesseract.createWorker('eng').catch(e => { pekerja = null; throw e; });
   return pekerja;
@@ -222,7 +267,8 @@ async function baca(source, sx, sy, sw, sh, lebar, mode) {
   const {data} = await w.recognize(c);
   yakin = data.confidence;
   const sn = (data.text.match(/(?<!\d)\d{10,16}(?!\d)/g) || []).filter(n => stok?.has(n.replace(/^0+/, '')));
-  return [...new Set([...cariNomor(data.text), ...sn])];
+  terbaca = data.text.replace(/[^\d]+/g, ' ').trim();
+  return [...new Set([...cariNomor(data.text), ...sn, ...cariVoucher(data.text)])];
 }
 async function putar() {
   if (!stream) return;
@@ -233,10 +279,17 @@ async function putar() {
       // potong persis bagian video yang ada di dalam kotak
       const banyak = a.classList.contains('banyak');
       const k = Math.max(a.clientWidth / v.videoWidth, a.clientHeight / v.videoHeight);
+      // QR dulu: cepat dan tepat. Baca angka hanya jika 2,5 detik tidak ada QR
+      const vw = a.clientWidth / k, vh = a.clientHeight / k;
+      let qr = [];
+      try { qr = await bacaQR(v, (v.videoWidth - vw) / 2, (v.videoHeight - vh) / 2, vw, vh, 1280); } catch {}
+      if (qr.length) { qrTerakhir = Date.now(); await cek(banyak ? qr : qr.slice(0, 1)); }
+      if (qr.length || Date.now() - qrTerakhir < 2500) { sibuk = false; return setTimeout(putar, 60); }
       const sw = a.clientWidth / k * .9, sh = a.clientHeight / k * (banyak ? .86 : .34);
-      const nomor = await baca(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh, banyak ? 1400 : 700, banyak ? '11' : '7');
+      const nomor = await baca(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh, banyak ? 1000 : 700, '6');
+      if (!nomor.length && terbaca.length >= 8) pesan('Terbaca: ' + terbaca.slice(0, 60) + ' (belum cocok)');
       // langsung diterima jika ada di database dan bacaannya jelas; selain itu harus terbaca dua kali
-      const pasti = nomor.filter(n => sebelumnya.includes(n) || (yakin >= 80 && n.startsWith('0') && stok?.has(n.replace(/^0+/, ''))));
+      const pasti = nomor.filter(n => sebelumnya.includes(n) || (yakin >= 60 && stok?.has(n.replace(/^0+/, ''))));
       sebelumnya = nomor;
       await cek(pasti);
     } catch (e) { pesan('Pemindai bermasalah: ' + e.message); }
@@ -292,7 +345,7 @@ $('kamera').onclick = async () => {
   if (stream) return matikan();
   bunyi ||= new AudioContext();
   try {
-    pesan('Menyiapkan pembaca angka...'); await siapkanOcr(); pesan('Arahkan nomor ke dalam kotak.');
+    siapkanOcr().catch(() => {}); pesan('Arahkan QR atau nomor ke kamera.'); qrTerakhir = Date.now();
     stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment', width:{ideal:1920}, height:{ideal:1080}}});
     $('video').srcObject = stream; $('area').hidden = false; await $('video').play();
     $('kamera').textContent = 'Berhenti scan';
@@ -305,7 +358,8 @@ $('foto').onchange = async e => {
   pesan('Membaca foto...');
   try {
     const img = await createImageBitmap(f), k = Math.min(1, 2400 / Math.max(img.width, img.height));
-    const teks = await baca(img, 0, 0, img.width, img.height, Math.round(img.width * k), '11');
+    let teks = await bacaQR(img, 0, 0, img.width, img.height, 3000).catch(() => []);
+    if (!teks.length) teks = await baca(img, 0, 0, img.width, img.height, Math.round(img.width * k), '11');
     pesan(teks.length ? '' : 'Tidak ada nomor terbaca. Foto lebih dekat dan terang.');
     teks.forEach(t => dibaca.delete(t)); await cek(teks);
   } catch (err) { pesan('Foto gagal dibaca: ' + err.message); }
